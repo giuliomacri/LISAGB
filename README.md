@@ -2,10 +2,10 @@
 
 LISA will record the signals of thousands of binaries of our Galaxy at the same time, and many of them overlap in frequency. This code simulates a small band of the data, finds the binaries in it and corrects all their parameters together with differential correction, the least-squares method used in orbit determination. The method and the results are described in a short paper, [`paper/lisa_binaries.pdf`](paper/lisa_binaries.pdf).
 
-**[Open the page](https://giuliomacri.github.io/LISAGB/)**: it runs the simulation, the search and the fit in the browser, with settings that can be changed. It explains every step of the code with the selected data, and shows the spectra of the channels A and E, the positions in the sky, the covariance matrix and the tests of the errors.
+**[Open the page](https://giuliomacri.github.io/LISAGB/)**: it runs the simulation, the search and the fit in the browser, with settings that can be changed. It shows step by step what the code does, with the spectra of the channels A and E, the positions in the sky, the covariance matrix, a check of the errors and how often the program finds the right answer.
 
 <p align="center">
-  <a href="https://giuliomacri.github.io/LISAGB/"><img src="images/page.png" width="760" alt="The page with a field of 12 binaries: settings, spectra of the channels A and E with the fitted binaries, received frequencies and 3D view of the sky"></a>
+  <a href="https://giuliomacri.github.io/LISAGB/"><img src="images/page.png" width="760" alt="The page with a simulation of 12 binaries: settings, spectra of the channels A and E with the fitted binaries, received frequencies and 3D view of the sky"></a>
 </p>
 
 ## The signal
@@ -27,13 +27,13 @@ Every binary has eight parameters: the frequency, its drift, the ecliptic longit
 <p align="center">
   <img src="images/fit.png" width="820" alt="Spectrum of the data after removing the fitted binaries one by one, and map of the sky with true and estimated positions">
   <br>
-  <em>A field with 12 binaries. Left: spectrum after removing the fitted binaries one by one. Right: true and estimated positions, with the 1σ and 2σ errors.</em>
+  <em>A simulation with 12 binaries. Left: spectrum after removing the fitted binaries one by one. Right: true and estimated positions, with the 1σ and 2σ errors.</em>
 </p>
 
 1. The F-statistic finds the strongest signal on a grid of positions and frequencies. The new binary is added to the model and all the binaries are corrected together. This is repeated until nothing is left above a signal-to-noise ratio of 7. The scheme is that of Slice & Dice (Rubbo et al. 2006).
 2. This first pass often stops at a wrong combination of binaries. To correct it, random groups of neighbours in frequency are taken out and found again, and the change is kept if the Bayesian information criterion improves.
 
-| Binaries in 4 µHz | Fields right after the first pass | Fields right after the group moves |
+| Binaries in 4 µHz | Simulations right after step 1 | Simulations right after step 2 |
 |---:|---:|---:|
 | 4 | 20 of 20 | 20 of 20 |
 | 8 | 17 of 20 | 20 of 20 |
@@ -41,7 +41,7 @@ Every binary has eight parameters: the frequency, its drift, the ecliptic longit
 | 16 | 3 of 20 | 15 of 20 |
 | 20 | 2 of 20 | 10 of 20 |
 
-A field is right when all its binaries are found and none is wrong.
+A simulation is right when all its binaries are found and none is false.
 
 ## Covariance matrix and errors
 
@@ -51,12 +51,12 @@ A field is right when all its binaries are found and none is wrong.
   <em>Covariance matrix of the same fit, shown as correlations.</em>
 </p>
 
-The fit gives the errors of all the parameters and the correlations between different binaries. When all the binaries of a field are found, the errors agree with the real differences from the true values.
+The fit gives the errors of all the parameters and the correlations between different binaries. When all the binaries are found, the errors agree with the real differences from the true values.
 
 <p align="center">
-  <img src="images/tests.png" width="820" alt="Normalised errors, fraction of right fields and test of the linear approximation">
+  <img src="images/tests.png" width="820" alt="Normalised errors, fraction of right simulations and test of the linear approximation">
   <br>
-  <em>Tests on many simulated binaries: errors over predicted errors, fields completely right, and the test of the linear approximation of Vallisneri (2008).</em>
+  <em>Tests on many simulated binaries: errors over predicted errors, simulations completely right, and the test of the linear approximation of Vallisneri (2008).</em>
 </p>
 
 ## Contents
@@ -69,7 +69,7 @@ The fit gives the errors of all the parameters and the correlations between diff
 | `docs/` | The page, served by GitHub Pages |
 | `docs/lisagb.js` | The same simulation, search and fit in JavaScript |
 | `docs/worker.js`, `docs/app.js`, `docs/sky3d.js` | Computations in the background, plots and settings, 3D view |
-| `docs/data/` | The 120 simulated fields of the paper |
+| `docs/data/` | The 120 simulations of the paper |
 | `docs/tools/make_page_data.py` | Writes `docs/data` with the Python program |
 | `docs/tools/check_against_python.mjs` | Compares the JavaScript fits with the Python ones |
 | `docs/tools/check_orbit_intervals.mjs` | Tests the 68% intervals of amplitude, inclination, polarisation and phase |
@@ -82,7 +82,7 @@ The program needs Python 3 and NumPy.
 python lisa_binaries.py
 ```
 
-This simulates field 34 of the paper, with 12 binaries, and fits it in one or two minutes. From Python:
+This runs simulation 34 of the paper, with 12 binaries, and fits it in one or two minutes. From Python:
 
 ```python
 import numpy as np
@@ -98,7 +98,8 @@ To open the page on your computer, serve the folder with `python -m http.server 
 ## Checks
 
 - The signals were compared with those of [JAXGB](https://doi.org/10.5281/zenodo.18343478) for 500 random binaries. The overlap differs from 1 by less than 2 × 10⁻⁹ with the same orbit of LISA, and by less than 10⁻⁷ with the equal-arm orbits of LISA Orbits.
-- Started from the true parameters, the JavaScript and the Python fits of the 40 fields with 12 binaries agree within 3 × 10⁻⁵ σ. The first pass ends with the same solution in 37 of them. In the other three both programs stop at a wrong combination, but not the same one.
+- With the signals of JAXGB in place of ours, the first search finds the same binaries in all the 40 simulations with 12 binaries, and the fit gives the same values and errors (frequency, drift and position within 0.02 σ).
+- Started from the true parameters, the JavaScript and the Python fits of the 40 simulations with 12 binaries agree within 3 × 10⁻⁵ σ. The first pass ends with the same solution in 37 of them. In the other three both programs stop at a wrong combination, but not the same one.
 
 ## What is left out
 

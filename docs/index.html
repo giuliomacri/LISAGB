@@ -21,7 +21,7 @@
   body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.47 var(--ui); -webkit-font-smoothing: antialiased; }
   a { color: var(--accent); text-decoration: none; } a:hover { text-decoration: underline; }
   :focus-visible { outline: 3px solid rgba(44,106,165,.45); outline-offset: 2px; border-radius: 6px; }
-  .math { font-family: var(--math); font-style: italic; } .fd { font-family: var(--text); font-style: italic; } .math sub { font-size: .72em; font-style: normal; } .rm { font-style: normal; }
+  .math { font-family: var(--math); font-style: italic; } .math sub { font-size: .72em; font-style: normal; }
   .bar { position: sticky; top: 0; z-index: 20; background: rgba(245,245,247,.78); backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px); border-bottom: 1px solid rgba(0,0,0,.08); }
   .bar-in { max-width: 1240px; margin: 0 auto; padding: 0 24px; height: 52px; display: flex; align-items: center; gap: 10px; }
   .bar .name { font-weight: 600; font-size: 17px; letter-spacing: -.01em; }
@@ -56,10 +56,6 @@
   .btn { font: 500 14px/1 var(--ui); border: 1px solid var(--hairline); background: #fff; color: var(--ink); padding: 9px 14px; border-radius: 999px; cursor: pointer; white-space: nowrap; }
   .btn.main { background: var(--accent); border-color: var(--accent); color: #fff; } .btn:disabled { opacity: .45; cursor: default; }
   .btn.wide { width: 100%; margin-top: 14px; } .linkbtn { font: 13px var(--ui); background: none; border: 0; padding: 0; color: var(--accent); cursor: pointer; margin-top: 12px; }
-  .switch { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink-2); cursor: pointer; }
-  .switch input { -webkit-appearance: none; appearance: none; flex: none; width: 34px; height: 20px; margin: 0; border-radius: 10px; background: #d2d2d7; position: relative; cursor: pointer; }
-  .switch input::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.25); transition: transform .15s; }
-  .switch input:checked { background: var(--accent); } .switch input:checked::after { transform: translateX(14px); }
 
   .run { display: flex; align-items: center; gap: 12px 18px; flex-wrap: wrap; }
   .verdict { font: 600 22px/1.15 var(--display); letter-spacing: -.015em; }
@@ -90,7 +86,7 @@
   table.t td { padding: 7px 0 7px 14px; border-top: 1px solid var(--line); text-align: right; white-space: nowrap; }
   table.t th:first-child, table.t td:first-child { text-align: left; padding-left: 6px; }
   table.t.pick tbody tr { cursor: pointer; } table.t.pick tbody tr:hover { background: #fafafa; } table.t tr[aria-selected=true], table.t.pick tbody tr[aria-selected=true]:hover { background: var(--accent-soft); }
-  #detail table.t td:first-child { white-space: normal; } @media (max-width: 620px) { #detail table.t { font-size: 13px; } #detail table.t th, #detail table.t td { padding-left: 8px; } }
+  #detail table.t td:first-child, #t-guess th, #t-guess td:first-child { white-space: normal; } @media (max-width: 620px) { #detail table.t { font-size: 13px; } #detail table.t th, #detail table.t td { padding-left: 8px; } }
   .pm { color: var(--ink-3); } .tv { display: block; font-size: 12px; color: var(--ink-3); } .miss { color: var(--ink-3); } .bad { color: var(--warn); }
   .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 7px; }
   .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 12px 18px; margin: 0 0 18px; } .facts div { font-size: 12.5px; color: var(--ink-2); } .facts b { display: block; font: 600 19px/1.25 var(--display); color: var(--ink); font-variant-numeric: tabular-nums; }
@@ -107,10 +103,11 @@
   .stepx { display: grid; grid-template-columns: minmax(0, 390px) minmax(0, 1fr); gap: 14px 44px; padding: 26px 0; border-top: 1px solid var(--line); align-items: start; } .stepx:first-of-type { border-top: 0; padding-top: 6px; } .stepx:last-child { padding-bottom: 0; } @media (max-width: 900px) { .stepx { grid-template-columns: minmax(0, 1fr); } }
   .stepx .tx p { margin: 0 0 10px; color: var(--ink-2); font-size: 14.5px; } .stepx .tx h3 { font-size: 17px; letter-spacing: -.01em; margin-bottom: 8px; } .stepx h4 { font-size: 13px; font-weight: 400; margin: 14px 0 6px; } .stepx .tx p.live { color: var(--ink); } .stepx .legend:empty { display: none; }
   .eq { font-family: var(--text); font-style: normal; font-size: 1.1em; color: var(--ink); } .stepx .tx p.big { font-size: 19px; color: var(--ink); margin: 14px 0; white-space: nowrap; overflow-x: auto; overflow-y: hidden; } .eq sup, .eq sub { font-size: .68em; line-height: 0; }
-  .pick { display: flex; align-items: center; gap: 10px; margin: 16px 0 12px; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; } .btn.sm { padding: 0; width: 30px; height: 30px; font-size: 18px; }
+  .stepper { display: flex; align-items: center; gap: 10px; margin: 16px 0 12px; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; } .btn.sm { padding: 0; width: 30px; height: 30px; font-size: 18px; }
   #p-heat canvas { display: block; width: 100%; max-width: 560px; height: auto; } .ramp { width: 70px; height: 10px; border-radius: 3px; display: inline-block; }
   .read { max-width: 900px; margin-bottom: 22px; } .read p { margin: 0 0 10px; color: var(--ink-2); font-size: 14.5px; } .read ul { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 6px; font-size: 14.5px; color: var(--ink-2); } .read li { display: flex; align-items: flex-start; gap: 10px; } .read li i { flex: none; width: 16px; height: 16px; border-radius: 4px; margin-top: 3px; } .read b { color: var(--ink); }
-  .cell { display: grid; grid-template-columns: 330px minmax(0, 1fr); gap: 10px 34px; margin-top: 24px; padding-top: 22px; border-top: 1px solid var(--line); align-items: center; } .cell p { margin: 0 0 10px; font-size: 14.5px; color: var(--ink-2); max-width: 640px; } .cell p.note { font-size: 12.5px; } @media (max-width: 760px) { .cell { grid-template-columns: minmax(0, 1fr); } #p-cell { max-width: 330px; } .bar nav a.in { display: none; } }
+  .result { font-size: 16px; margin: 20px 0 18px; max-width: 900px; } #err-out h4, #p-cloud + .legend { font-weight: 400; font-size: 13px; margin: 0 0 8px; }
+  @media (max-width: 760px) { .bar nav a.in { display: none; } }
   section[id] { scroll-margin-top: 64px; }
   .about { padding: 40px 0 10px; } .about h2 { font: 600 26px/1.15 var(--display); letter-spacing: -.02em; margin: 0 0 16px; }
   .cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 30px; } @media (max-width: 900px) { .cols { grid-template-columns: 1fr 1fr; } } @media (max-width: 620px) { .cols { grid-template-columns: 1fr; } }
@@ -126,64 +123,65 @@
 <main class="wrap">
   <section class="intro">
     <h1>Overlapping Galactic binaries in LISA data</h1>
-    <p>LISA will record thousands of binaries of our Galaxy at the same time. This page simulates a small band of its data, finds the binaries
-      in it and fits all of them together with differential correction. Everything runs in your browser. <a href="#how">What the code does</a> is explained step by step below, with the data selected here.</p>
+    <p>LISA will record thousands of binaries of our Galaxy at the same time. This page simulates a small piece of its data, finds the binaries in it, and
+      fits all of them together with differential correction. Everything runs in your browser. <a href="#how">What the code does</a>, step by step, is shown below.</p>
   </section>
 
   <div class="app">
     <div class="side">
       <section class="panel" aria-labelledby="h-field">
         <div class="panel-head"><h2 id="h-field">Simulated data</h2></div>
-        <div class="seg" id="src" role="group" aria-label="Source of the data"><button data-v="paper">Tested fields</button><button data-v="new">New field</button></div>
+        <div class="seg" id="src" role="group" aria-label="Source of the data"><button data-v="paper">From the paper</button><button data-v="new">New</button></div>
         <div id="c-paper">
           <div class="ctl"><div class="top"><span>Number of binaries</span></div><div class="seg" id="pn" role="group" aria-label="Number of binaries"><button data-v="4">4</button><button data-v="8">8</button><button data-v="12">12</button><button data-v="16">16</button><button data-v="20">20</button></div></div>
-          <div class="ctl"><div class="top"><label for="ps">Field</label><span class="val" id="v-ps"></span></div><input type="range" id="ps" min="0" max="39" step="1"></div>
-          <p class="hint">120 fields simulated with the Python program: one year of data, 4 µHz of band at 3 mHz, signal-to-noise ratios from 12 to 60.</p>
+          <div class="ctl"><div class="top"><label for="ps">Simulation</label><span class="val" id="v-ps"></span></div><input type="range" id="ps" min="0" max="39" step="1"></div>
+          <p class="hint">The 120 simulations of the paper, each with other binaries and other noise. One year of data, 4 µHz of band at 3 mHz, signal-to-noise ratios (SNR) from 12 to 60.</p>
         </div>
         <div id="c-new">
           <div class="ctl"><div class="top"><label for="n">Number of binaries</label><span class="val" id="v-n"></span></div><input type="range" id="n" min="1" max="20" step="1"></div>
           <div class="ctl"><div class="top"><label for="width">Band</label><span class="val" id="v-width"></span></div><input type="range" id="width" min="1" max="6" step="0.5"></div>
           <div class="ctl"><div class="top"><label for="start">Frequency</label><span class="val" id="v-start"></span></div><input type="range" id="start" min="1" max="5" step="0.5"></div>
-          <div class="ctl"><div class="top"><label for="lo">Weakest signal (SNR)</label><span class="val" id="v-lo"></span></div><input type="range" id="lo" min="5" max="60" step="1"></div>
-          <div class="ctl"><div class="top"><label for="hi">Strongest signal (SNR)</label><span class="val" id="v-hi"></span></div><input type="range" id="hi" min="10" max="200" step="5"></div>
+          <div class="ctl"><div class="top"><label for="lo">Weakest binary (SNR)</label><span class="val" id="v-lo"></span></div><input type="range" id="lo" min="5" max="60" step="1"></div>
+          <div class="ctl"><div class="top"><label for="hi">Strongest binary (SNR)</label><span class="val" id="v-hi"></span></div><input type="range" id="hi" min="10" max="200" step="5"></div>
           <div class="ctl"><div class="top"><label for="mass">Typical chirp mass</label><span class="val" id="v-mass"></span></div><input type="range" id="mass" min="0.2" max="1.2" step="0.05"></div>
           <div class="ctl"><div class="top"><span>Observation time</span></div><div class="seg" id="years" role="group" aria-label="Observation time"><button data-v="1">1 year</button><button data-v="2">2 years</button></div></div>
-          <p class="hint" id="h-drift" hidden>With these settings many signals change frequency during the observation. The search assumes that they do not, so it can miss them or fit them with more than one binary.</p>
-          <button class="btn wide" id="again">Draw another field</button>
+          <p class="hint" id="h-drift" hidden>With these settings many binaries change their own frequency during the observation. The search assumes that they do not, so it can miss them.</p>
+          <button class="btn wide" id="again">New simulation</button>
         </div>
       </section>
       <section class="panel" aria-labelledby="h-set">
         <div class="panel-head"><h2 id="h-set">Fit settings</h2></div>
-        <div class="ctl" style="margin-top:0"><div class="top"><label for="thr">Detection threshold (SNR)</label><span class="val" id="v-thr"></span></div><input type="range" id="thr" min="5" max="10" step="0.1"></div>
-        <div class="ctl"><div class="top"><label for="sig">A priori error of <span class="fd">ḟ</span></label><span class="val" id="v-sig"></span></div><input type="range" id="sig" min="-18" max="-14" step="0.05"></div>
-        <p class="hint">The frequency drift <span class="fd">ḟ</span> starts from zero with this error, which follows the frequency and the chirp mass until you move it. In one year at 3 mHz the data hardly measure the drift.</p>
+        <div class="ctl" style="margin-top:0"><div class="top"><label for="thr">Stop the search below SNR</label><span class="val" id="v-thr"></span></div><input type="range" id="thr" min="5" max="10" step="0.1"></div>
+        <div class="ctl"><div class="top"><label for="sig">A priori error of the drift</label><span class="val" id="v-sig"></span></div><input type="range" id="sig" min="-18" max="-14" step="0.05"></div>
+        <p class="hint">The drift is the change of the frequency of a binary with time. In one year the data hardly measure it, so the fit starts from zero with this error.</p>
         <div class="group">
-          <div class="ctl" style="margin-top:0"><div class="top"><span>Correct a wrong solution by moving</span></div><div class="seg" id="mode" role="group" aria-label="Moves"><button data-v="group">Groups</button><button data-v="one">One binary at a time</button></div></div>
-          <div class="ctl"><div class="top"><label for="pat">Stop after attempts without gain</label><span class="val" id="v-pat"></span></div><input type="range" id="pat" min="20" max="300" step="10"></div>
+          <div class="ctl" style="margin-top:0"><div class="top"><span>In the second search, take out</span></div><div class="seg" id="mode" role="group" aria-label="What the second search takes out"><button data-v="group">Groups</button><button data-v="one">One at a time</button></div></div>
+          <div class="ctl"><div class="top"><label for="pat">Stop after failed attempts</label><span class="val" id="v-pat"></span></div><input type="range" id="pat" min="20" max="300" step="10"></div>
         </div>
-        <button class="linkbtn" id="reset">Use the tested settings</button>
+        <button class="linkbtn" id="reset">Use the settings of the paper</button>
       </section>
     </div>
 
     <section class="panel" aria-labelledby="verdict">
       <div class="run">
         <div class="verdict" id="verdict" aria-live="polite">Loading<small>&nbsp;</small></div>
-        <div class="acts"><button class="btn main" id="go">Run the group moves</button></div>
+        <div class="acts"><button class="btn main" id="go">Look for a better combination</button></div>
       </div>
       <div class="progress" id="prog"><i></i></div>
       <div class="steps"><button class="btn play" id="play" aria-label="Play the search"><svg width="12" height="14" aria-hidden="true"><path d="M1 1L11 7L1 13Z" fill="currentColor"/></svg></button><input type="range" id="step" min="0" max="0" step="1" aria-label="Step of the search"><div class="lab" id="v-step"></div></div>
       <div class="h3row" style="margin-top:18px"><h3>Spectrum</h3><div class="seg" id="chan" role="group" aria-label="Channels"><button data-v="two">A and E</button><button data-v="one">Together</button></div></div>
       <div id="p-spec"></div>
       <div class="legend" id="lg-spec"></div>
-      <p class="note">The fit uses A and E as two separate series of data. “Together” draws their rms, to have a single plot. <a href="#ae">What A and E are</a></p>
-      <h3 style="margin-top:28px">Frequency received during the observation</h3>
+      <p class="note">LISA gives two series of data, called A and E, and the fit uses both. <a href="#ae">What A and E are</a></p>
+      <h3 style="margin-top:28px">Why the signals are so wide</h3>
+      <p class="note" style="margin:0 0 10px">A binary sends an almost constant frequency, but LISA moves around the Sun and receives it a bit higher or lower during the year (Doppler shift). In the spectrum each signal is then spread over the frequencies of its curve.</p>
       <div id="p-track"></div>
       <div class="legend" id="lg-track"></div>
     </section>
   </div>
 
   <section class="panel gap" aria-labelledby="h-sky">
-    <div class="panel-head"><h2 id="h-sky">Positions in the sky</h2><span class="sub">Select a binary to see it in detail. The sphere can be turned</span></div>
+    <div class="panel-head"><h2 id="h-sky">Positions in the sky</h2><span class="sub">Drag to turn the sphere</span></div>
     <div class="sky">
       <div class="sky-top"><div class="seg" id="skymode" role="group" aria-label="View of the sky"><button data-v="3d">3D</button><button data-v="map">Map</button></div>
         <div class="zoom" id="zoomer"><button data-z="0.72" aria-label="Zoom in">+</button><button data-z="1.38" aria-label="Zoom out">−</button><button data-z="0" aria-label="Reset the view"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2.2 7a4.8 4.8 0 1 1 1.5 3.5M2 11.5V8.2H5.3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="spin" aria-label="Pause LISA"></button></div></div>
@@ -193,75 +191,74 @@
   </section>
 
   <section class="panel gap" id="how" aria-labelledby="h-how">
-    <div class="panel-head"><h2 id="h-how">What the code does</h2><span class="sub">With the data selected at the top of the page</span></div>
+    <div class="panel-head"><h2 id="h-how">What the code does</h2><span class="sub">With the simulation selected at the top of the page</span></div>
     <div class="stepx"><div class="tx"><h3>1. Simulate the data</h3>
-      <p>The program draws the position, the frequency, the orientation and the strength of every binary. For each one it computes the signal that LISA would measure in the channels A and E: a wave of almost constant frequency, shifted by the motion of LISA around the Sun, with an amplitude that changes while the triangle turns.</p>
-      <p>All the signals are added, and random noise is added to the sum. The search receives only these numbers. The true values are used at the end, to judge the result.</p></div>
-      <div><div id="p-time"></div><div class="legend" id="lg-time"></div><p class="note">The first three months of channel A (real part). The frequencies are shifted down by the centre of the band, so that 256 samples a year are enough.</p></div></div>
-    <div class="stepx"><div class="tx"><h3>2. Look for the strongest signal</h3>
-      <p>The motion of LISA spreads the signal of one binary over many frequency bins (up to 20 at 3 mHz with one year of data), and signals of different binaries overlap. If the position in the sky is known, the effect of the motion can be computed and removed. The signal then becomes a single peak, while the signals from other positions stay spread.</p>
-      <p>The position is not known, so the program tries all the points of a grid on the sky and keeps the highest peak. It gives a first guess of frequency and position. The height is the signal-to-noise ratio of the best signal with that frequency and position (F-statistic).</p>
-      <div class="pick"><button class="btn sm" id="x-prev" aria-label="Previous binary">‹</button><span id="x-n"></span><button class="btn sm" id="x-next" aria-label="Next binary">›</button></div>
+      <p>The program draws <span class="x-nb"></span> with random position, frequency, orientation and strength. It computes the signal of each one in LISA, adds them up, and adds noise.</p>
+      <p>The search only gets the data. The true values are used at the end, to check the result.</p></div>
+      <div><div id="p-time"></div><p class="note">Channel A during the <span id="x-year"></span>. The real waves have a period of <span id="x-period"></span> minutes, too short to be drawn, so they are shown shifted to a much lower frequency.</p></div></div>
+    <div class="stepx"><div class="tx"><h3>2. Find the strongest signal</h3>
+      <p>The signal of a binary depends on its position in the sky and on its frequency. The program tries <span id="x-grid"></span> positions, each with all the frequencies of the band, and keeps the combination that fits the data best. This is the first guess for a new binary.</p>
+      <div class="stepper"><button class="btn sm" id="x-prev" aria-label="Previous binary">‹</button><span id="x-n"></span><button class="btn sm" id="x-next" aria-label="Next binary">›</button></div>
       <p id="x-peak" class="live"></p></div>
-      <div><div id="p-peak"></div><h4>Highest peak for each position in the sky</h4><div id="p-heat"></div><div class="legend" id="lg-heat"></div></div></div>
-    <div class="stepx"><div class="tx"><h3>3. Correct all the binaries together</h3>
-      <p>The first guess is not accurate enough. The program computes the signals predicted by the current values and subtracts them from the data. The differences <b class="eq">r</b> tell how to change the parameters:</p>
-      <p class="eq big">δ<b>x</b> = (<b>H</b><sup>T</sup><b>H</b> + <b>W</b>)<sup>−1</sup> (<b>H</b><sup>T</sup><b>r</b> + <b>W</b> δ<b>x</b><sub>0</sub>)</p>
-      <p><b class="eq">H</b> contains the derivatives of the signals with respect to all the parameters. <b class="eq">W</b> and δ<b class="eq">x</b><sub>0</sub> add the a priori value of the drift. The signals are not linear in the parameters, so the correction is repeated until χ² does not change any more.</p>
-      <p>The new binary is corrected alone first. Then all of them are corrected together, because a new binary changes what is left for the others.</p>
-      <p id="x-conv" class="live"></p></div>
-      <div><div id="p-conv"></div><div class="legend" id="lg-conv"></div><p class="note">Largest difference between the current values and the final ones, over all the parameters, in units of their errors.</p></div></div>
+      <div><div id="p-peak"></div><div class="legend" id="lg-peak"></div><h4>How well each position in the sky fits the data</h4><div id="p-heat"></div><div class="legend" id="lg-heat"></div></div></div>
+    <div class="stepx"><div class="tx"><h3>3. Correct the values</h3>
+      <p>The first guess is rough, because the program only tries a grid of positions. Differential correction improves it: the signals computed from the current values are subtracted from the data, and the differences <b class="eq">r</b> give the corrections of all the parameters of all the binaries:</p>
+      <p class="eq big">δ<b>x</b> = (<b>H</b><sup>T</sup><b>H</b>)<sup>−1</sup> <b>H</b><sup>T</sup><b>r</b></p>
+      <p><b class="eq">H</b> says how much the signals change when each parameter changes. This is repeated until the values do not change any more.</p>
+      <p>All the binaries are corrected together, because their signals overlap: a new binary also changes the best values of the others.</p></div>
+      <div><h4 id="h-guess" style="margin-top:4px"></h4><div class="scroll"><table class="t" id="t-guess"></table></div><p class="note" id="x-guess"></p></div></div>
     <div class="stepx"><div class="tx"><h3>4. Repeat until only noise is left</h3>
-      <p>Steps 2 and 3 are repeated on what is left, until no peak is above the threshold. In 1500 simulations of noise alone, with the tested settings, the highest peak was 6.7. This is why the threshold is 7.</p><p id="x-stop" class="live"></p>
-      <h3 style="margin-top:22px">5. Look for a better combination</h3>
-      <p>The result can still be wrong. Two or three false binaries together can look almost like two real ones, and small corrections cannot repair it. So the program takes out a random group of binaries that are neighbours in frequency, and finds them again with steps 2 and 3.</p>
-      <p>The change is kept if it lowers the score, which is χ² plus a penalty for each binary (55.5 with one year of data). A new binary must improve the fit by more than its penalty.</p><p id="x-score" class="live"></p></div>
-      <div><div id="p-score"></div><div class="legend" id="lg-score"></div></div></div>
-    <div class="stepx"><div class="tx"><h3>6. Compute the errors</h3>
-      <p>The inverse matrix of step 3 is the covariance matrix. It gives the error of every parameter, and tells how the errors depend on each other. It is explained <a href="#cov">below</a>.</p></div><div></div></div>
+      <p>Steps 2 and 3 are repeated on what is left of the data. The search stops when the best signal has an SNR below <span id="x-thr"></span>, because noise alone can look like a signal with an SNR of up to 6.7.</p></div>
+      <div><div id="p-left"></div></div></div>
+    <div class="stepx"><div class="tx"><h3>5. Check other combinations</h3>
+      <p>The result can still be wrong, because different binaries can add up to almost the same signal.</p>
+      <p id="x-swap" class="live"></p>
+      <p>To correct this, the button at the top starts a second search. It takes out a few binaries with similar frequencies, finds them again with steps 2 and 3, and keeps the new solution if it is better. This is done many times, each time with other binaries.</p>
+      <p>Better means a lower χ². But χ² always gets lower when a binary is added, even a false one, because it fits some of the noise. So every binary must lower χ² by at least <span id="x-cost"></span> to be kept. Noise alone can lower it by about 45.</p></div>
+      <div><div id="p-swap"></div></div></div>
   </section>
 
   <section class="panel gap" aria-labelledby="h-fit">
     <div class="panel-head"><h2 id="h-fit">Results of the fit</h2><span class="sub" id="s-fit"></span></div>
     <div class="facts" id="facts"></div>
     <div class="scroll"><table class="t pick" id="t-fit"></table></div>
-    <p class="note">Select a row, or a binary in the sky, to see it in detail. Errors are 1σ from the covariance matrix; the small grey numbers are the true values. A binary counts as found when its signal and the true one overlap by more than 0.9.</p>
+    <p class="note">The small grey numbers are the true values. A binary counts as found if its signal matches the true one by more than 0.9. Select a row to see that binary in detail.</p>
     <div class="detail" id="detail"></div>
   </section>
 
   <section class="panel gap" id="cov" aria-labelledby="h-cov">
     <div class="panel-head"><h2 id="h-cov">Covariance matrix</h2></div>
     <div class="read">
-      <p>The fit gives an error for every parameter, but these errors are often connected. If the program puts a binary at a slightly wrong frequency, it may also get its longitude wrong. The matrix shows these connections as correlations: the covariance of two parameters divided by the product of their errors.</p>
-      <ul><li><i style="background:#67001f"></i><span><b>1</b>: the two errors go together. If one value is too high, the other is too high.</span></li><li><i style="background:#f7f7f7;box-shadow:inset 0 0 0 1px #c9ced6"></i><span><b>0</b>: the two errors are independent.</span></li><li><i style="background:#053061"></i><span><b>−1</b>: they go in opposite directions.</span></li></ul>
-      <p>The numbers on the sides are the binaries, in order of frequency (× for the wrong ones). Each one has eight parameters, so it makes a block of 8 × 8 squares on the diagonal. The other blocks connect two different binaries, and are almost white when the two signals do not overlap in frequency. Select a block to enlarge it, then a square to see what it means.</p>
+      <p>The errors of two parameters can be connected. For example, if the frequency of a binary is a bit too high, the fit can compensate it with a longitude that is also a bit wrong. The matrix shows how strong this connection is for every pair of parameters, from −1 to 1 (correlation).</p>
+      <ul><li><i style="background:linear-gradient(135deg,#b2182b 50%,#2166ac 50%)"></i><span><b>Red or blue</b>: the two errors are connected. Red: both too high or both too low. Blue: one too high and the other too low.</span></li><li><i style="background:#f7f7f7;box-shadow:inset 0 0 0 1px #c9ced6"></i><span><b>White</b>: the two errors are independent.</span></li></ul>
+      <p>Every number on the sides is a binary, with its eight parameters. The parameters of the same binary are connected (blocks on the diagonal). Different binaries are almost independent, unless their signals overlap. <span id="x-wrong"></span></p>
     </div>
     <div class="cov">
       <div><div class="covbox" id="covbox"><canvas id="c-cov" width="900" height="900" role="img" aria-label="Correlation matrix of all the parameters"></canvas></div>
         <div class="cbar"><span>−1</span><i id="cbar"></i><span>1</span></div></div>
       <div><h3 id="h-pair"></h3><div id="p-pair"></div><p class="note" id="n-cov"></p></div>
     </div>
-    <div class="cell"><div id="p-cell"></div><div><h3 id="h-cell"></h3><div id="x-cell"></div><p class="note">Points: errors drawn from the covariance matrix. Ellipses: 1σ and 2σ. A narrow, tilted ellipse means a strong correlation.</p></div></div>
   </section>
 
   <section class="panel gap" id="tests" aria-labelledby="h-err">
-    <div class="panel-head"><h2 id="h-err">Are the errors right?</h2><span class="sub" id="s-err"></span></div>
-    <p class="note" style="margin:0 0 14px">The covariance matrix predicts the errors of one fit. This test adds new noise to the same binaries many times, corrects each time from the true values, and compares the scatter with the prediction.</p>
-    <div class="run"><div class="seg" id="nnoise" role="group" aria-label="Noise realisations" style="min-width:210px"><button data-v="100">100</button><button data-v="300">300</button><button data-v="1000">1000</button></div><span class="sub">noise realisations</span><div class="acts"><button class="btn main" id="go-err">Run the test</button></div></div>
+    <div class="panel-head"><h2 id="h-err">Are the ± errors of the fit correct?</h2></div>
+    <div class="read"><p>The fit gives every value with an error, for example <span id="x-example"></span>. To check these errors, the same binaries are simulated many times, each time with other noise, and fitted again. If the errors are correct, the results must scatter around the true value as much as the errors say.</p></div>
+    <div class="run"><div class="seg" id="nnoise" role="group" aria-label="Number of simulations" style="min-width:210px"><button data-v="100">100</button><button data-v="300">300</button><button data-v="1000">1000</button></div><span class="sub">simulations with other noise</span><div class="acts"><button class="btn main" id="go-err">Run the check</button></div></div>
     <div class="progress" id="prog-err"><i></i></div>
     <div id="err-out" hidden>
-      <div class="two gap"><div><h3>Difference from the truth over predicted error</h3><div id="p-hist"></div></div><div><h3>Real scatter over predicted error</h3><div id="p-ratio"></div><p class="note">One point for each parameter of each binary, in the colours of the histograms. The band is the range expected from the limited number of realisations.</p></div></div>
-      <div class="gap"><h3>Is the signal linear enough for the covariance matrix?</h3><div class="two"><div id="p-lin"></div><p class="note" style="margin-top:0">Test proposed by <a href="https://doi.org/10.1103/PhysRevD.77.042001">Vallisneri (2008)</a>: |ln&nbsp;<span class="math">r</span>| measures how much the signal departs from a linear one at a distance of 1σ, and should stay below 0.1 on 90% of the directions. With the complex amplitudes <span class="math">c<sub>+</sub></span> and <span class="math">c<sub>×</sub></span> it does in all the tested fields. With amplitude, inclination, polarisation and phase it fails for orbits seen nearly from the pole, because polarisation and phase then have the same effect.</p></div></div>
+      <p class="result" id="s-err"></p>
+      <h4>Position in the sky of each binary</h4><div id="p-cloud"></div>
+      <div class="legend" id="lg-cloud"></div>
     </div>
   </section>
 
   <section class="panel gap" aria-labelledby="h-many">
-    <div class="panel-head"><h2 id="h-many">Many fields</h2><span class="sub" id="s-many"></span></div>
-    <p class="note" style="margin:0 0 14px" id="n-many"></p>
-    <div class="run"><div class="seg" id="nf" role="group" aria-label="Number of fields" style="min-width:210px"><button data-v="10">10</button><button data-v="20">20</button><button data-v="40">40</button></div><span class="sub">fields</span><div class="acts"><button class="btn main" id="go-many">Run the fields</button></div></div>
+    <div class="panel-head"><h2 id="h-many">How often does it find the right answer?</h2><span class="sub" id="s-many"></span></div>
+    <div class="read"><p id="n-many"></p></div>
+    <div class="run"><div class="seg" id="nf" role="group" aria-label="Number of simulations" style="min-width:210px"><button data-v="10">10</button><button data-v="20">20</button><button data-v="40">40</button></div><span class="sub">simulations</span><div class="acts"><button class="btn main" id="go-many">Run them</button></div></div>
     <div class="progress" id="prog-many"><i></i></div>
     <div class="fields" id="fields" hidden></div>
-    <div class="legend" id="lg-many" hidden><span><i class="key" style="background:#1f7a55"></i>Right after the first pass</span><span><i class="key" style="background:#5b9bd0"></i>Right after the moves</span><span><i class="key" style="box-shadow:inset 0 0 0 2px #c2571a"></i>Wrong</span><span>Pale: still running. Select a field to load it</span></div>
+    <div class="legend" id="lg-many" hidden><span><i class="key" style="background:#1f7a55"></i>Right after the first search</span><span><i class="key" style="background:#5b9bd0"></i>Right after the second search</span><span><i class="key" style="box-shadow:inset 0 0 0 2px #c2571a"></i>Wrong</span><span>Pale: still running. Select a square to open that simulation</span></div>
     <div class="scroll gap" id="many-out" hidden><table class="t" id="t-many" style="max-width:820px"></table></div>
   </section>
 
@@ -271,12 +268,12 @@
       <p>The three share the same links, so their noise is correlated. A and E are the two combinations with independent noise. They work like two detectors in the same place, turned by 45° with respect to each other, and each sees a different mix of the two polarisations of the wave. The third combination, T, contains almost no signal at these frequencies.</p></div></div>
     <div class="cols">
       <div><h3>Eight parameters</h3><p>Frequency, its drift, ecliptic longitude and latitude, and two complex numbers <span class="math">c<sub>+</sub></span> and <span class="math">c<sub>×</sub></span> that hold amplitude, inclination, polarisation and phase. The longitudes are measured from the position of LISA at the start.</p></div>
-      <div><h3>Where the method comes from</h3><p>Steps 2 to 4 follow <a href="https://doi.org/10.1063/1.2405089">Slice &amp; Dice</a> (Rubbo et al. 2006). The score of step 5 is the Bayesian information criterion, plus the a priori term of the drift. More details are in the <a href="https://github.com/giuliomacri/LISAGB/blob/main/paper/lisa_binaries.pdf">paper</a>.</p></div>
+      <div><h3>Where the method comes from</h3><p>Steps 2 to 4 follow <a href="https://doi.org/10.1063/1.2405089">Slice &amp; Dice</a> (Rubbo et al. 2006). The measure of the fit in step 2 is the F-statistic, and the rule of step 5 is the Bayesian information criterion. The drift has an a priori value of zero, which adds a term to the equation of step 3. More details are in the <a href="https://github.com/giuliomacri/LISAGB/blob/main/paper/lisa_binaries.pdf">paper</a>.</p></div>
       <div><h3>What is left out</h3><p>The noise is white and its level is known, the arms are equal, and there are no gaps and no faint binaries below the threshold.</p></div>
     </div>
   </section>
   <footer>
-    <p>Giulio Macrì, 2026. The overlap with the signals of <a href="https://doi.org/10.5281/zenodo.18343478">JAXGB</a> differs from 1 by less than 10⁻⁷.</p>
+    <p>Giulio Macrì, 2026. The search and the fit give the same results with the signals of <a href="https://doi.org/10.5281/zenodo.18343478">JAXGB</a>.</p>
     <p>LISA response: <a href="https://doi.org/10.1103/PhysRevD.67.022001">Cornish &amp; Rubbo (2003)</a>. A and E: <a href="https://doi.org/10.1103/PhysRevD.66.122002">Prince et al. (2002)</a>. F-statistic: <a href="https://doi.org/10.1103/PhysRevD.58.063001">Jaranowski et al. (1998)</a>.</p>
   </footer>
 </main>

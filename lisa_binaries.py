@@ -9,7 +9,7 @@ A binary has eight parameters: amplitude A, inclination inc, polarisation psi, p
 The signal is linear in the two complex numbers c+ and cx, which contain A, inc, psi and phi0.
 The fit works with p = (Re c+, Im c+, Re cx, Im cx, f, fdot, lam, beta); to_physical() converts c+, cx back.
 
-Run "python lisa_binaries.py" for one field of 12 binaries (one or two minutes). Only NumPy is needed.
+Run "python lisa_binaries.py" for one simulation with 12 binaries (one or two minutes). Only NumPy is needed.
 Left out: unequal arms, gaps, noise of unknown level, faint binaries below the threshold.
 """
 import numpy as np
@@ -281,7 +281,7 @@ def recovered(Q, truth, level=0.9):
 setup()
 
 if __name__ == "__main__":
-    truth, d = simulate(12, np.random.default_rng([12, 34]))                 # field 34 of the paper
+    truth, d = simulate(12, np.random.default_rng([12, 34]))                 # simulation 34 of the paper
     truth = truth[np.argsort(truth[:, 4])]
     P, cov, first, tries = solve(d)
     print("first pass: %d binaries, %d right" % (len(first), len(recovered(first, truth))))

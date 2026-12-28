@@ -197,7 +197,7 @@
    * Damping (Levenberg-Marquardt) is used only when a full step makes the fit worse. */
   function differentialCorrection(S, d, P0, opt = {}) {
     let P = P0.map((p) => Float64Array.from(p)); if (!P.length) return { P, cov: null, it: 0 };
-    const itmax = opt.itmax || 40, tol = opt.tol || 1e-3, f0 = opt.f0; let c = cost(S, d, P, f0), mu = 0, done = false, it, E; if (opt.trace) opt.trace.push({ P, cost: c });
+    const itmax = opt.itmax || 40, tol = opt.tol || 1e-3, f0 = opt.f0; let c = cost(S, d, P, f0), mu = 0, done = false, it, E;
     for (it = 0; ; it++) {
       const last = done || it === itmax; if (last && opt.noCov) break;
       E = normalEquations(S, d, P, f0); if (last) break;
@@ -211,7 +211,7 @@
         mu = Math.max(4 * mu, 1e-3);
       }
       if (!ok) break;
-      const gain = c - cq; P = Q; c = cq; if (opt.trace) opt.trace.push({ P, cost: c }); mu = mu > 1e-5 ? mu / 8 : 0; done = gain < tol && mu < 1e-2;
+      const gain = c - cq; P = Q; c = cq; mu = mu > 1e-5 ? mu / 8 : 0; done = gain < tol && mu < 1e-2;
     }
     for (const p of P) p[6] = ((p[6] % TAU) + TAU) % TAU;
     return { P, cov: opt.noCov ? null : covariance(E), it, cost: c, eq: E };
@@ -271,16 +271,15 @@
     }
     const out = { f: S.freq(bins[bi]), lam: S.sky[bj][0], beta: S.sky[bj][1], snr: sqrt(best) }; if (!all) return out;
     const o = bins.map((b, i) => [S.freq(b), i]).sort((a, b) => a[0] - b[0]), reach = 1.15 * TAU / YR * R_C * out.f;    // the other positions can shift the peak by up to the Doppler amplitude
-    out.freqs = Float64Array.from(o, (x) => x[0]); out.curve = Float64Array.from(o, (x) => sqrt(every[bj][x[1]])); out.near = o.filter((x) => abs(x[0] - out.f) < reach).map((x) => x[1]);
-    out.sky = Float32Array.from(every, (v) => sqrt(Math.max(...out.near.map((i) => v[i])))); return out;
+    const near = o.filter((x) => abs(x[0] - out.f) < reach).map((x) => x[1]);
+    out.sky = Float32Array.from(every, (v) => sqrt(Math.max(...near.map((i) => v[i])))); return out;
   }
-  /* One round of the first pass with everything that happens in it, to explain it: the search in what is left after
-   * the binaries P, the correction of the new binary alone and that of all of them together. */
+  /* One round of the first pass, with what the page needs to explain it: the best signal for every position in what is
+   * left after the binaries P, the first guess, and the values after the correction. */
   function oneRound(S, d, P, threshold) {
-    const r = residual(S, d, P), s = peak(S, r, true), out = { snr: s.snr, f: s.f, lam: s.lam, beta: s.beta, freqs: s.freqs, curve: s.curve, sky: s.sky, found: s.snr >= threshold }; if (!out.found) return out;
-    const t1 = [], t2 = [], p0 = linearFit(S, r, s.f, 0, s.lam, s.beta), p1 = differentialCorrection(S, r, [p0], { itmax: 10, noCov: true, trace: t1 }).P[0], E = differentialCorrection(S, d, P.concat([p1]), { trace: t2 }), n = 8 * E.P.length;
-    const far = (Q) => { let m = 0; Q.forEach((q, i) => q.forEach((v, k) => { let x = v - E.P[i][k]; if (k === 6) x = ((x + PI) % TAU + TAU) % TAU - PI; m = Math.max(m, abs(x) / sqrt(E.cov[(8 * i + k) * (n + 1)])); })); return m; };
-    out.alone = t1.map((q) => far(P.concat(q.P))); out.together = t2.map((q) => far(q.P)); out.chi2 = [chi2(S, d, P), chi2(S, d, P.concat([p0])), chi2(S, d, P.concat([p1])), chi2(S, d, E.P)]; out.P = E.P; return out;
+    const r = residual(S, d, P), s = peak(S, r, true), out = { snr: s.snr, f: s.f, lam: s.lam, beta: s.beta, sky: s.sky, found: s.snr >= threshold }; if (!out.found) return out;
+    const p0 = linearFit(S, r, s.f, 0, s.lam, s.beta), p1 = differentialCorrection(S, r, [p0], { itmax: 10, noCov: true }).P[0], E = differentialCorrection(S, d, P.concat([p1]), { noCov: true });
+    out.P = E.P; out.guess = p0; return out;
   }
   function linearFit(S, r, f, fdot, lam, beta) {        // best c+ and cx for given f, fdot and position
     const N = S.N, B = S.work.B; response(S, f, fdot, lam, beta, B, null);

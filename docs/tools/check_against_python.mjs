@@ -15,6 +15,6 @@ index.forEach((f, i) => {
   const q = L.differentialCorrection(S, d, truth); worstScore = Math.max(worstScore, Math.abs(q.cost + 96 * Math.log(1024) - r.fit_score));
   q.P.forEach((p, k) => p.forEach((v, j) => { const s = r.errors[8 * k + j], x = Math.abs(v - r.fit[k][j]); worst = Math.max(worst, (j === 6 ? Math.min(x, 2 * Math.PI - x) : x) / s); worstErr = Math.max(worstErr, Math.abs(Math.sqrt(q.cov[(8 * k + j) * 97]) / s - 1)); }));
 });
-console.log(`first pass: ${same} of ${ref.length} fields end with the same solution`);
+console.log(`first pass: ${same} of ${ref.length} simulations end with the same solution`);
 console.log(`joint fit from the true values: largest difference ${worst.toExponential(1)} sigma, errors within ${worstErr.toExponential(1)}, score within ${worstScore.toExponential(1)}`);
 console.log(`${((Date.now() - t0) / 1000).toFixed(0)} s`);

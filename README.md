@@ -2,10 +2,10 @@
 
 LISA will record the signals of thousands of binaries of our Galaxy at the same time, and many of them overlap in frequency. This code simulates a small band of the data, finds the binaries in it and corrects all their parameters together with differential correction, the least-squares method used in orbit determination. The method and the results are described in a short paper, [`paper/lisa_binaries.pdf`](paper/lisa_binaries.pdf).
 
-**[Open the page](https://giuliomacri.github.io/LISAGB/)**: it runs the simulation, the search and the fit in the browser, with settings that can be changed. It shows step by step what the code does, with the spectra of the channels A and E, the positions in the sky, the covariance matrix, a check of the errors and how often the program finds the right answer.
+**[Open the page](https://giuliomacri.github.io/LISAGB/)**: it runs the simulation, the search and the fit in the browser, with settings that can be changed. It shows the positions in the sky, the spectra of the channels A and E, what the code does step by step, the covariance matrix, a test of the errors, the success rate on many simulations, and the parameters and equations of the fit.
 
 <p align="center">
-  <a href="https://giuliomacri.github.io/LISAGB/"><img src="images/page.png" width="760" alt="The page with a simulation of 12 binaries: settings, spectra of the channels A and E with the fitted binaries, received frequencies and 3D view of the sky"></a>
+  <a href="https://giuliomacri.github.io/LISAGB/"><img src="images/page.png" width="760" alt="The page with a simulation of 12 binaries: 3D view of the sky, settings, spectra of the channels A and E with the fitted binaries, and received frequencies"></a>
 </p>
 
 ## The signal
@@ -20,7 +20,7 @@ Each binary sends an almost constant frequency. The motion of LISA around the Su
 
 At each of the three spacecraft the light that comes back from two arms is compared, as in a Michelson interferometer. This gives three signals, X₁, X₂ and X₃. They share the arms, so their noise is correlated. The channels A = (X₃ − X₁)/√2 and E = (X₁ − 2X₂ + X₃)/√6 have independent noise, and work like two detectors in the same place, turned by 45° with respect to each other.
 
-Every binary has eight parameters: the frequency, its drift, the ecliptic longitude and latitude, and two complex numbers c₊ and c× that contain amplitude, inclination, polarisation and phase.
+Every binary has eight parameters: the frequency f, its drift ḟ, the ecliptic longitude λ and latitude β, and the real and imaginary parts of two complex numbers c₊ and c×, one for each polarisation of the wave. Amplitude, inclination, polarisation angle and initial phase are computed from c₊ and c× after the fit.
 
 ## The fit
 
@@ -54,9 +54,9 @@ A simulation is right when all its binaries are found and none is false.
 The fit gives the errors of all the parameters and the correlations between different binaries. When all the binaries are found, the errors agree with the real differences from the true values.
 
 <p align="center">
-  <img src="images/tests.png" width="820" alt="Normalised errors, fraction of right simulations and test of the linear approximation">
+  <img src="images/tests.png" width="820" alt="Percentage of right simulations against the number of binaries, and histograms of the errors for each parameter">
   <br>
-  <em>Tests on many simulated binaries: errors over predicted errors, simulations completely right, and the test of the linear approximation of Vallisneri (2008).</em>
+  <em>Left: simulations completely right, against the number of binaries. Right: estimate minus true value, divided by the error given by the fit. If the errors are correct, 68% of the values are within ±1σ.</em>
 </p>
 
 ## Contents
@@ -112,6 +112,5 @@ The noise is white and its level is known, the arms are equal, and there are no 
 - Jaranowski, Królak & Schutz 1998, [Data analysis of gravitational-wave signals from spinning neutron stars](https://doi.org/10.1103/PhysRevD.58.063001)
 - Prince et al. 2002, [LISA optimal sensitivity](https://doi.org/10.1103/PhysRevD.66.122002)
 - Rubbo, Cornish & Hellings 2006, [Slice & Dice](https://doi.org/10.1063/1.2405089)
-- Vallisneri 2008, [Use and abuse of the Fisher information matrix](https://doi.org/10.1103/PhysRevD.77.042001)
 
 The page uses [three.js](https://threejs.org) (MIT licence). The code is under the [MIT licence](LICENSE).

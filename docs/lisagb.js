@@ -197,7 +197,7 @@
    * Damping (Levenberg-Marquardt) is used only when a full step makes the fit worse. */
   function differentialCorrection(S, d, P0, opt = {}) {
     let P = P0.map((p) => Float64Array.from(p)); if (!P.length) return { P, cov: null, it: 0 };
-    const itmax = opt.itmax || 40, tol = opt.tol || 1e-3, f0 = opt.f0; let c = cost(S, d, P, f0), mu = 0, done = false, it, E;
+    const itmax = opt.itmax || 40, tol = opt.tol || 1e-3, f0 = opt.f0; let c = cost(S, d, P, f0), mu = 0, done = false, it, E; if (opt.trace) opt.trace.push({ P, cost: c });
     for (it = 0; ; it++) {
       const last = done || it === itmax; if (last && opt.noCov) break;
       E = normalEquations(S, d, P, f0); if (last) break;
@@ -211,7 +211,7 @@
         mu = Math.max(4 * mu, 1e-3);
       }
       if (!ok) break;
-      const gain = c - cq; P = Q; c = cq; mu = mu > 1e-5 ? mu / 8 : 0; done = gain < tol && mu < 1e-2;
+      const gain = c - cq; P = Q; c = cq; if (opt.trace) opt.trace.push({ P, cost: c }); mu = mu > 1e-5 ? mu / 8 : 0; done = gain < tol && mu < 1e-2;
     }
     for (const p of P) p[6] = ((p[6] % TAU) + TAU) % TAU;
     return { P, cov: opt.noCov ? null : covariance(E), it, cost: c, eq: E };
@@ -253,10 +253,10 @@
     });
     S.bank = bank;
   }
-  function peak(S, r) {                                 // highest sqrt(2F), with its frequency and position
+  function peak(S, r, all) {                            // highest sqrt(2F), with its frequency and position (all: also the values behind it)
     if (!S.bank) buildBank(S);
     const N = S.N, M = S.M, { rev, run } = S.fft, T = S.bank, bins = S.bins, nb = bins.length, pw = new Float64Array(nb);
-    const re = new Float64Array(M), im = new Float64Array(M); let best = -1, bj = 0, bi = 0;
+    const re = new Float64Array(M), im = new Float64Array(M); let best = -1, bj = 0, bi = 0; const every = all ? S.sky.map(() => new Float32Array(nb)) : null;
     for (let j = 0; j < S.sky.length; j++) {
       pw.fill(0);
       for (let q = 0; q < 2; q++) {
@@ -267,9 +267,20 @@
         }
         run(re, im); for (let i = 0; i < nb; i++) { const u = re[bins[i]], v = im[bins[i]]; pw[i] += u * u + v * v; }
       }
-      for (let i = 0; i < nb; i++) if (pw[i] > best) { best = pw[i]; bj = j; bi = i; }
+      if (all) every[j].set(pw); for (let i = 0; i < nb; i++) if (pw[i] > best) { best = pw[i]; bj = j; bi = i; }
     }
-    return { f: S.freq(bins[bi]), lam: S.sky[bj][0], beta: S.sky[bj][1], snr: sqrt(best) };
+    const out = { f: S.freq(bins[bi]), lam: S.sky[bj][0], beta: S.sky[bj][1], snr: sqrt(best) }; if (!all) return out;
+    const o = bins.map((b, i) => [S.freq(b), i]).sort((a, b) => a[0] - b[0]), reach = 1.15 * TAU / YR * R_C * out.f;    // the other positions can shift the peak by up to the Doppler amplitude
+    out.freqs = Float64Array.from(o, (x) => x[0]); out.curve = Float64Array.from(o, (x) => sqrt(every[bj][x[1]])); out.near = o.filter((x) => abs(x[0] - out.f) < reach).map((x) => x[1]);
+    out.sky = Float32Array.from(every, (v) => sqrt(Math.max(...out.near.map((i) => v[i])))); return out;
+  }
+  /* One round of the first pass with everything that happens in it, to explain it: the search in what is left after
+   * the binaries P, the correction of the new binary alone and that of all of them together. */
+  function oneRound(S, d, P, threshold) {
+    const r = residual(S, d, P), s = peak(S, r, true), out = { snr: s.snr, f: s.f, lam: s.lam, beta: s.beta, freqs: s.freqs, curve: s.curve, sky: s.sky, found: s.snr >= threshold }; if (!out.found) return out;
+    const t1 = [], t2 = [], p0 = linearFit(S, r, s.f, 0, s.lam, s.beta), p1 = differentialCorrection(S, r, [p0], { itmax: 10, noCov: true, trace: t1 }).P[0], E = differentialCorrection(S, d, P.concat([p1]), { trace: t2 }), n = 8 * E.P.length;
+    const far = (Q) => { let m = 0; Q.forEach((q, i) => q.forEach((v, k) => { let x = v - E.P[i][k]; if (k === 6) x = ((x + PI) % TAU + TAU) % TAU - PI; m = Math.max(m, abs(x) / sqrt(E.cov[(8 * i + k) * (n + 1)])); })); return m; };
+    out.alone = t1.map((q) => far(P.concat(q.P))); out.together = t2.map((q) => far(q.P)); out.chi2 = [chi2(S, d, P), chi2(S, d, P.concat([p0])), chi2(S, d, P.concat([p1])), chi2(S, d, E.P)]; out.P = E.P; return out;
   }
   function linearFit(S, r, f, fdot, lam, beta) {        // best c+ and cx for given f, fdot and position
     const N = S.N, B = S.work.B; response(S, f, fdot, lam, beta, B, null);
@@ -409,12 +420,14 @@
     out.sort((a, b) => a - b); return out[floor(0.9 * (npts - 1))];
   }
   // rms spectrum of A and E with a Hann window (1 = rms noise), on a fine grid, for the plots
-  function spectrum(S, z, pad = 8) {
+  /* Spectrum with a Hann window: rms of A and E, or one channel (0 for A, 1 for E). The noise is 1 in both cases. */
+  function spectrum(S, z, pad = 8, channel) {
     const N = S.N, M = pad * N, F = S.fftPlot || (S.fftPlot = makeFFT(M)), out = new Float64Array(M), re = new Float64Array(M), im = new Float64Array(M); let h2 = 0;
     for (let k = 0; k < N; k++) h2 += (0.5 - 0.5 * cos(TAU * k / N)) ** 2;
-    for (let c = 0; c < 2; c++) {
+    const list = channel === undefined ? [0, 1] : [channel];
+    for (const c of list) {
       re.fill(0); im.fill(0); for (let k = 0; k < N; k++) { const h = 0.5 - 0.5 * cos(TAU * k / N), i = F.rev[k]; re[i] = h * z[2 * N * c + k]; im[i] = h * z[2 * N * c + N + k]; }
-      F.run(re, im); for (let i = 0; i < M; i++) out[(i + M / 2) % M] += (re[i] * re[i] + im[i] * im[i]) / (4 * h2);
+      F.run(re, im); for (let i = 0; i < M; i++) out[(i + M / 2) % M] += (re[i] * re[i] + im[i] * im[i]) / (2 * list.length * h2);
     }
     return out.map(sqrt);
   }
@@ -424,6 +437,6 @@
   }
 
   return { YR, R_C, L_C, RATE, makeRng, setup, response, signal, model, residual, dot, norm, chi2, cost, score, normalEquations, covariance,
-    differentialCorrection, peak, search, linearFit, addBinaries, groupMove, solve, toLinear, toPhysical, orbitSamples, fdotOf, chirpMass, simulate,
+    differentialCorrection, peak, oneRound, search, linearFit, addBinaries, groupMove, solve, toLinear, toPhysical, orbitSamples, fdotOf, chirpMass, simulate,
     overlapMatrix, recovered, linearity, spectrum, spectrumFreq, receivedFrequency };
 });

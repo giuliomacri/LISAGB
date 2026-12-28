@@ -21,6 +21,10 @@ self.onmessage = ({ data: m }) => {
       if (i % 5 === 4) post({ progress: 5 });
     }
     post({ done: { x: out, count: m.count } });
+  } else if (m.cmd === "round") {
+    post({ done: L.oneRound(S, m.d, m.P, m.opt.threshold) });
+  } else if (m.cmd === "truth") {
+    post({ done: { score: L.score(S, m.d, L.differentialCorrection(S, m.d, m.truth, { noCov: true }).P) } });
   } else if (m.cmd === "linear") {
     const rng = L.makeRng(m.seed); post({ done: { j: m.j, lin: L.linearity(S, [m.p], rng, 300), phys: L.linearity(S, [m.p], rng, 300, true) } });
   }

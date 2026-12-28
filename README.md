@@ -2,10 +2,10 @@
 
 LISA will record the signals of thousands of binaries of our Galaxy at the same time, and many of them overlap in frequency. This code simulates a small band of the data, finds the binaries in it and corrects all their parameters together with differential correction, the least-squares method used in orbit determination. The method and the results are described in a short paper, [`paper/lisa_binaries.pdf`](paper/lisa_binaries.pdf).
 
-**[Open the page](https://giuliomacri.github.io/LISAGB/)**: it runs the simulation, the search and the fit in the browser, with settings that can be changed, and shows the spectra, the positions in the sky in 3D, the covariance matrix and the tests of the errors.
+**[Open the page](https://giuliomacri.github.io/LISAGB/)**: it runs the simulation, the search and the fit in the browser, with settings that can be changed. It explains every step of the code with the selected data, and shows the spectra of the channels A and E, the positions in the sky, the covariance matrix and the tests of the errors.
 
 <p align="center">
-  <a href="https://giuliomacri.github.io/LISAGB/"><img src="images/page.png" width="760" alt="The page with a field of 12 binaries: settings, spectrum with the fitted binaries, 3D view of the sky and received frequencies"></a>
+  <a href="https://giuliomacri.github.io/LISAGB/"><img src="images/page.png" width="760" alt="The page with a field of 12 binaries: settings, spectra of the channels A and E with the fitted binaries, received frequencies and 3D view of the sky"></a>
 </p>
 
 ## The signal

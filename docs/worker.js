@@ -21,6 +21,12 @@ self.onmessage = ({ data: m }) => {
       if (i % 5 === 4) post({ progress: 5 });
     }
     post({ done: { x: out, count: m.count } });
+  } else if (m.cmd === "trace") {                       // joint correction from the true values with errors added, step by step
+    const rng = L.makeRng(m.seed), top = Math.PI / 2 - 1e-3; let P = m.truth.map((t) => { const e = [0, 1, 2].map(() => rng.normal()); return Float64Array.of(0, 0, 0, 0, t[4] + m.ef * e[0], 0, t[6] + m.ea * e[1], Math.max(-top, Math.min(top, t[7] + m.ea * e[2]))); });
+    for (let u = 0; u < 40; u++) for (let j = 0; j < P.length; j++) P[j] = L.linearFit(S, L.residual(S, m.d, P.filter((_, i) => i !== j)), P[j][4], P[j][5], P[j][6], P[j][7]);   // c+ and cx of all the binaries
+    const T = [P], f = L.differentialCorrection(S, m.d, P, { trace: T }), n = 8 * P.length, sd = Float64Array.from({ length: n }, (_, k) => Math.sqrt(Math.max(0, f.cov[k * n + k])));
+    const steps = T.map((Q, u) => { let z = 0; if (u) Q.forEach((p, j) => p.forEach((v, k) => { z = Math.max(z, Math.abs(v - T[u - 1][j][k]) / sd[8 * j + k]); })); return { P: Q, chi2: L.chi2(S, m.d, Q), z }; });
+    post({ done: { steps, count: L.recovered(S, f.P, m.truth).count } });
   } else if (m.cmd === "round") {
     post({ done: L.oneRound(S, m.d, m.P, m.opt.threshold) });
   }

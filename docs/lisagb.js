@@ -211,7 +211,7 @@
         mu = Math.max(4 * mu, 1e-3);
       }
       if (!ok) break;
-      const gain = c - cq; P = Q; c = cq; mu = mu > 1e-5 ? mu / 8 : 0; done = gain < tol && mu < 1e-2;
+      const gain = c - cq; P = Q; c = cq; if (opt.trace) opt.trace.push(P); mu = mu > 1e-5 ? mu / 8 : 0; done = gain < tol && mu < 1e-2;
     }
     for (const p of P) p[6] = ((p[6] % TAU) + TAU) % TAU;
     return { P, cov: opt.noCov ? null : covariance(E), it, cost: c, eq: E };
@@ -435,7 +435,7 @@
     const f = p[4] + p[5] * (tYear * YR - S.TOBS / 2); return f * (1 - TAU / YR * R_C * cos(p[7]) * sin(TAU * tYear - p[6]));
   }
 
-  return { YR, R_C, L_C, RATE, makeRng, setup, response, signal, model, residual, dot, norm, chi2, cost, score, normalEquations, covariance,
+  return { YR, R_C, L_C, RATE, makeRng, setup, response, signal, model, residual, dot, norm, chi2, cost, score, partials, normalEquations, covariance,
     differentialCorrection, peak, oneRound, search, linearFit, addBinaries, groupMove, solve, toLinear, toPhysical, orbitSamples, fdotOf, chirpMass, simulate,
     overlapMatrix, recovered, linearity, spectrum, spectrumFreq, receivedFrequency };
 });
